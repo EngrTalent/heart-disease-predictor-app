@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>❤️ Heart Disease Predictor</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❤️</text></svg>">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            box-sizing: border-box;
+        }
+        
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.4);
+        }
+        
+        .result {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+        
+        .result.negative {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+        }
+        
+        .result.positive {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .confidence-info {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .age-category-group, .race-category-group {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 15px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .category-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .category-note {
+            font-size: 0.95em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .select-row {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .select-row:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .select-row label {
+            margin: 0;
+            margin-right: 15px;
+            min-width: 140px;
+            font-weight: 500;
+        }
+        
+        .select-row select {
+            width: 100px;
+            margin: 0;
+            padding: 8px 12px;
+        }
+        
+        .selected-age, .selected-race {
+            background: linear-gradient(45deg, #e8f5e8, #d4edda) !important;
+            border: 2px solid #27ae60 !important;
+            transform: scale(1.02);
+        }
+        
+        canvas {
+            display: block;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .input-icon {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 2em;
+            }
+            
+            .select-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .select-row label {
+                margin-bottom: 5px;
+                min-width: auto;
+            }
+            
+            .select-row select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">❤️ Heart Disease Risk Predictor</h1>
+            <div class="subtitle">
+                This app predicts your risk of heart disease based on your health-related inputs. 
+                Please fill in the fields below as accurately as possible to get the most reliable prediction.
+            </div>
+        </div>
+        
+        <form action="/predict" method="post">
+            <div class="form-section">
+                <label><span class="input-icon">⚖️</span> BMI (Body Mass Index):</label>
+                <input type="number" step="0.1" name="BMI" placeholder="e.g., 25.3" required>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🚬</span> Do you smoke?</label>
+                <select name="DoYouSmoke" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🍷</span> Do you drink alcohol?</label>
+                <select name="DoYouDrinkAlcohol" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🧠</span> Have you ever had a stroke?</label>
+                <select name="HaveYouEverHadStroke" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">💪</span> Days of poor physical health in past 30 days:</label>
+                <input type="number" step="1" name="PhysicalHealthDays" min="0" max="30" placeholder="e.g., 5" required>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🧠</span> Days of poor mental health in past 30 days:</label>
+                <input type="number" step="1" name="MentalHealthDays" min="0" max="30" placeholder="e.g., 3" required>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🚶</span> Do you have difficulty walking?</label>
+                <select name="DifficultyWalking" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">⚧️</span> Sex:</label>
+                <select name="Sex" required>
+                    <option value="">Select an option</option>
+                    <option value="0">Female</option>
+                    <option value="1">Male</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🩸</span> Are you diabetic?</label>
+                <select name="Diabetic" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🏃</span> Do you exercise?</label>
+                <select name="DoYouExercise" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">🛌</span> Average sleep time (hours):</label>
+                <input type="number" step="0.5" name="AverageSleepTime" min="0" max="24" placeholder="e.g., 7.5" required>
+            </div>
+
+            <div class="form-section">
+                <label><span class="input-icon">⚠️</span> Is your general health poor?</label>
+                <select name="GenHealth_Poor" required>
+                    <option value="">Select an option</option>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <div class="age-category-group">
+                <div class="category-title">📅 Select Your Age Category</div>
+                <div class="category-note">Please select your age range (choose only one):</div>
+                
+                <div class="select-row">
+                    <label>Age 45–49:</label>
+                    <select name="AgeCategory_45-49" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 50–54:</label>
+                    <select name="AgeCategory_50-54" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 55–59:</label>
+                    <select name="AgeCategory_55-59" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 60–64:</label>
+                    <select name="AgeCategory_60-64" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 65–69:</label>
+                    <select name="AgeCategory_65-69" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 70–74:</label>
+                    <select name="AgeCategory_70-74" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 75–79:</label>
+                    <select name="AgeCategory_75-79" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>Age 80 or older:</label>
+                    <select name="AgeCategory_80 or older" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="race-category-group">
+                <div class="category-title">🧑 Race/Ethnicity</div>
+                <div class="category-note">Please select your race/ethnicity (choose only one):</div>
+                
+                <div class="select-row">
+                    <label>🧑🏿 Black/African American:</label>
+                    <select name="Race_Black" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+                
+                <div class="select-row">
+                    <label>🧑🏻 White/Caucasian:</label>
+                    <select name="Race_White" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+            </div>
+
+            <input type="submit" value="🔍 Predict My Risk" class="submit-btn">
+        </form>
+
+        {% if prediction_text %}
+            <div class="result {{ 'positive' if 'Positive' in prediction_text else 'negative' }}">
+                <strong>🎯 Prediction:</strong> {{ prediction_text }}
+            </div>
+            
+            {% if confidence %}
+            <div class="confidence-info">
+                <strong>📊 Confidence Level:</strong> {{ confidence }}%
+            </div>
+            {% endif %}
+            
+            <canvas id="resultChart" width="300" height="300"></canvas>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                const ctx = document.getElementById('resultChart').getContext('2d');
+                const prediction = "{{ prediction_text }}";
+                const confidence = {{ confidence or 50 }};
+
+                const data = prediction.includes("Positive")
+                    ? [confidence, 100 - confidence]
+                    : [100 - confidence, confidence];
+
+                const chart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Heart Disease Risk', 'No Heart Disease Risk'],
+                        datasets: [{
+                            data: data,
+                            backgroundColor: ['#e74c3c', '#27ae60'],
+                            borderColor: '#ffffff',
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        size: 14,
+                                        weight: 'bold'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.raw.toFixed(1) + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            </script>
+        {% endif %}
+    </div>
+
+    <script>
+        function validateAgeSelection() {
+            const ageSelects = document.querySelectorAll('[name^="AgeCategory_"]');
+            let selectedCount = 0;
+            
+            ageSelects.forEach(select => {
+                if (select.value === '1') {
+                    selectedCount++;
+                }
+            });
+            
+            if (selectedCount === 0) {
+                alert('⚠️ Please select your age category');
+                return false;
+            }
+            
+            if (selectedCount > 1) {
+                alert('⚠️ Please select only ONE age category');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function validateRaceSelection() {
+            const raceSelects = document.querySelectorAll('[name^="Race_"]');
+            let selectedCount = 0;
+            
+            raceSelects.forEach(select => {
+                if (select.value === '1') {
+                    selectedCount++;
+                }
+            });
+            
+            if (selectedCount === 0) {
+                alert('⚠️ Please select your race/ethnicity');
+                return false;
+            }
+            
+            if (selectedCount > 1) {
+                alert('⚠️ Please select only ONE race/ethnicity');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function clearOtherAgeSelections(selectedElement) {
+            const ageSelects = document.querySelectorAll('[name^="AgeCategory_"]');
+            
+            ageSelects.forEach(select => {
+                if (select !== selectedElement && selectedElement.value === '1') {
+                    select.value = '0';
+                    select.closest('.select-row').classList.remove('selected-age');
+                }
+            });
+        }
+
+        function clearOtherRaceSelections(selectedElement) {
+            const raceSelects = document.querySelectorAll('[name^="Race_"]');
+            
+            raceSelects.forEach(select => {
+                if (select !== selectedElement && selectedElement.value === '1') {
+                    select.value = '0';
+                    select.closest('.select-row').classList.remove('selected-race');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const ageSelects = document.querySelectorAll('[name^="AgeCategory_"]');
+            const raceSelects = document.querySelectorAll('[name^="Race_"]');
+            
+            ageSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    clearOtherAgeSelections(this);
+                    if (this.value === '1') {
+                        this.closest('.select-row').classList.add('selected-age');
+                    } else {
+                        this.closest('.select-row').classList.remove('selected-age');
+                    }
+                });
+            });
+
+            raceSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    clearOtherRaceSelections(this);
+                    if (this.value === '1') {
+                        this.closest('.select-row').classList.add('selected-race');
+                    } else {
+                        this.closest('.select-row').classList.remove('selected-race');
+                    }
+                });
+            });
+            
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                if (!validateAgeSelection()) {
+                    e.preventDefault();
+                    return false;
+                }
+                if (!validateRaceSelection()) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
